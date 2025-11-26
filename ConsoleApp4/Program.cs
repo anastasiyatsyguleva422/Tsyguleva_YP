@@ -1,59 +1,47 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Globalization;
 
-public class TourCustomer
+public class JewelryCustomer
 {
     public string FullName { get; set; } = string.Empty;
-    public string PassportNumber { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string TourDestination { get; set; } = string.Empty;
-    public DateTime DepartureDate { get; set; }
-    public DateTime ReturnDate { get; set; }
-    public int NumberOfTravelers { get; set; }
-    public decimal TourPrice { get; set; }
-    public bool IsPaid { get; set; }
+    public string JewelryType { get; set; } = string.Empty;
+    public string Material { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public decimal DiscountPercent { get; set; }
 
-    public void DisplayCustomerInfo()
+    public decimal CalculateFinalPrice()
     {
-        Console.WriteLine($"\n Информация о туристе ");
+        return Price * (1 - DiscountPercent / 100);
+    }
+
+    public void DisplayInfo()
+    {
+        Console.WriteLine($"\n=== Информация о покупателе ===");
         Console.WriteLine($"ФИО: {FullName}");
-        Console.WriteLine($"Паспорт: {PassportNumber}");
         Console.WriteLine($"Телефон: {PhoneNumber}");
-        Console.WriteLine($"Email: {Email}");
-        Console.WriteLine($"Тур: {TourDestination}");
-        Console.WriteLine($"Дата вылета: {DepartureDate:dd.MM.yyyy}");
-        Console.WriteLine($"Дата возврата: {ReturnDate:dd.MM.yyyy}");
-        Console.WriteLine($"Количество путешественников: {NumberOfTravelers}");
-        Console.WriteLine($"Стоимость тура: {TourPrice:N2} руб.");
-        Console.WriteLine($"Оплачено: {(IsPaid ? "Да" : "Нет")}");
+        Console.WriteLine($"Тип украшения: {JewelryType}");
+        Console.WriteLine($"Материал: {Material}");
+        Console.WriteLine($"Цена: {FormatMoney(Price)}");
+        Console.WriteLine($"Скидка: {DiscountPercent}%");
+        Console.WriteLine($"Итоговая стоимость: {FormatMoney(CalculateFinalPrice())}");
     }
 
-    public int CalculateTripDuration()
+    private string FormatMoney(decimal amount)
     {
-        return (ReturnDate - DepartureDate).Days;
-    }
-
-    public decimal CalculateTotalCost()
-    {
-        return TourPrice * NumberOfTravelers;
-    }
-
-    public void MarkAsPaid()
-    {
-        IsPaid = true;
-        Console.WriteLine($"Тур для {FullName} отмечен как оплаченный");
+        return amount.ToString("N2", CultureInfo.GetCultureInfo("ru-RU")) + " руб.";
     }
 }
 
 class Program
 {
-    static List<TourCustomer> customers = new List<TourCustomer>();
+    static List<JewelryCustomer> customers = new List<JewelryCustomer>();
 
     static void Main(string[] args)
     {
-        Console.WriteLine("Туристическое агентство - система управления клиентами");
+        Console.WriteLine("Магазин ювелирных украшений - система учета покупателей");
 
         while (true)
         {
@@ -63,22 +51,19 @@ class Program
             switch (choice)
             {
                 case "1":
-                    AddNewCustomer();
+                    AddCustomer();
                     break;
                 case "2":
                     DisplayAllCustomers();
                     break;
                 case "3":
-                    SearchCustomerByName();
+                    SearchByPhone();
                     break;
                 case "4":
-                    MarkCustomerAsPaid();
+                    CalculateTotalProfit();
                     break;
                 case "5":
-                    DisplayUpcomingTours();
-                    break;
-                case "6":
-                    CalculateTotalRevenue();
+                    GenerateStatistics();
                     break;
                 case "0":
                     Console.WriteLine("До свидания!");
@@ -92,179 +77,188 @@ class Program
 
     static void DisplayMenu()
     {
-        Console.WriteLine("\n МЕНЮ ");
-        Console.WriteLine("1. Добавить нового клиента");
-        Console.WriteLine("2. Показать всех клиентов");
-        Console.WriteLine("3. Поиск клиента по имени");
-        Console.WriteLine("4. Отметить тур как оплаченный");
-        Console.WriteLine("5. Показать ближайшие туры");
-        Console.WriteLine("6. Общая выручка агентства");
+        Console.WriteLine("\n Меню");
+        Console.WriteLine("1. Добавить покупателя");
+        Console.WriteLine("2. Показать всех покупателей");
+        Console.WriteLine("3. Поиск по номеру телефона");
+        Console.WriteLine("4. Общая прибыль магазина");
+        Console.WriteLine("5. Статистика по материалам");
         Console.WriteLine("0. Выход");
         Console.Write("Выберите действие: ");
     }
 
-    static void AddNewCustomer()
+    static void AddCustomer()
     {
-        TourCustomer customer = new TourCustomer();
+        JewelryCustomer customer = new JewelryCustomer();
 
-        Console.WriteLine("\n Добавление нового клиента ");
+        Console.WriteLine("\n Добавление нового покупателя");
 
-        Console.Write("ФИО: ");
+        Console.Write("ФИО покупателя: ");
         customer.FullName = Console.ReadLine() ?? string.Empty;
 
-        Console.Write("Номер паспорта: ");
-        customer.PassportNumber = Console.ReadLine() ?? string.Empty;
-
-        Console.Write("Телефон: ");
+        Console.Write("Номер телефона: ");
         customer.PhoneNumber = Console.ReadLine() ?? string.Empty;
-
-        Console.Write("Email: ");
-        customer.Email = Console.ReadLine() ?? string.Empty;
-
-        Console.Write("Направление тура: ");
-        customer.TourDestination = Console.ReadLine() ?? string.Empty;
-
-        Console.Write("Дата вылета (дд.мм.гггг): ");
-        string? departureInput = Console.ReadLine();
-        if (DateTime.TryParseExact(departureInput, "dd.MM.yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime departureDate))
+        Console.WriteLine("Тип украшения:");
+        Console.WriteLine("1 - Кольцо");
+        Console.WriteLine("2 - Серьги");
+        Console.WriteLine("3 - Браслет");
+        Console.WriteLine("4 - Колье");
+        Console.WriteLine("5 - Подвеска");
+        Console.WriteLine("6 - Другое");
+        Console.Write("Выберите тип: ");
+        string? typeChoice = Console.ReadLine();
+        customer.JewelryType = typeChoice switch
         {
-            customer.DepartureDate = departureDate;
-        }
-        else
-        {
-            Console.WriteLine("Неверный формат даты! Установлена текущая дата.");
-            customer.DepartureDate = DateTime.Today;
-        }
+            "1" => "Кольцо",
+            "2" => "Серьги",
+            "3" => "Браслет",
+            "4" => "Колье",
+            "5" => "Подвеска",
+            _ => "Другое"
+        };
 
-        Console.Write("Дата возврата (дд.мм.гггг): ");
-        string? returnInput = Console.ReadLine();
-        if (DateTime.TryParseExact(returnInput, "dd.MM.yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime returnDate))
+        Console.WriteLine("Материал:");
+        Console.WriteLine("1 - Золото");
+        Console.WriteLine("2 - Серебро");
+        Console.WriteLine("3 - Платина");
+        Console.WriteLine("4 - Другой");
+        Console.Write("Выберите материал: ");
+        string? materialChoice = Console.ReadLine();
+        customer.Material = materialChoice switch
         {
-            customer.ReturnDate = returnDate;
-        }
-        else
-        {
-            Console.WriteLine("Неверный формат даты! Установлена дата через 7 дней.");
-            customer.ReturnDate = DateTime.Today.AddDays(7);
-        }
+            "1" => "Золото",
+            "2" => "Серебро",
+            "3" => "Платина",
+            _ => "Другой"
+        };
 
-        Console.Write("Количество путешественников: ");
-        if (int.TryParse(Console.ReadLine(), out int travelers))
-        {
-            customer.NumberOfTravelers = travelers;
-        }
-        else
-        {
-            Console.WriteLine("Неверный формат! Установлено значение 1.");
-            customer.NumberOfTravelers = 1;
-        }
-
-        Console.Write("Стоимость тура на одного: ");
+        Console.Write("Цена украшения: ");
         if (decimal.TryParse(Console.ReadLine(), out decimal price))
         {
-            customer.TourPrice = price;
+            customer.Price = price;
         }
         else
         {
-            Console.WriteLine("Неверный формат! Установлена стоимость 0.");
-            customer.TourPrice = 0;
+            Console.WriteLine("Неверный формат! Установлена цена 0.");
+            customer.Price = 0;
         }
 
-        Console.Write("Оплачено? (да/нет): ");
-        string? paidInput = Console.ReadLine();
-        customer.IsPaid = paidInput?.ToLower() == "да";
+        Console.Write("Скидка в процентах: ");
+        if (decimal.TryParse(Console.ReadLine(), out decimal discount))
+        {
+            customer.DiscountPercent = discount;
+        }
+        else
+        {
+            Console.WriteLine("Неверный формат! Установлена скидка 0%.");
+            customer.DiscountPercent = 0;
+        }
 
         customers.Add(customer);
-        Console.WriteLine($"Клиент {customer.FullName} успешно добавлен!");
+        Console.WriteLine($"\nПокупатель {customer.FullName} успешно добавлен!");
+        Console.WriteLine($"Итоговая стоимость: {FormatMoney(customer.CalculateFinalPrice())}");
     }
 
     static void DisplayAllCustomers()
     {
         if (customers.Count == 0)
         {
-            Console.WriteLine("Список клиентов пуст.");
+            Console.WriteLine("Список покупателей пуст.");
             return;
         }
 
-        Console.WriteLine("\n СПИСОК ВСЕХ КЛИЕНТОВ ");
+        Console.WriteLine($"\nПокупатели все: (всего: {customers.Count}) ===");
         foreach (var customer in customers)
         {
-            customer.DisplayCustomerInfo();
+            customer.DisplayInfo();
         }
     }
 
-    static void SearchCustomerByName()
+    static void SearchByPhone()
     {
-        Console.Write("Введите фамилию или часть имени для поиска: ");
-        string? searchTerm = Console.ReadLine()?.ToLower() ?? string.Empty;
+        Console.Write("\nВведите номер телефона для поиска: ");
+        string? searchPhone = Console.ReadLine() ?? string.Empty;
 
-        var foundCustomers = customers.Where(c => c.FullName.ToLower().Contains(searchTerm)).ToList();
+        var foundCustomers = customers
+            .Where(c => c.PhoneNumber.Contains(searchPhone, StringComparison.OrdinalIgnoreCase))
+            .ToList();
 
         if (foundCustomers.Any())
         {
-            Console.WriteLine($"\nНайдено клиентов: {foundCustomers.Count}");
+            Console.WriteLine($"\nНайдено покупателей: {foundCustomers.Count}");
             foreach (var customer in foundCustomers)
             {
-                customer.DisplayCustomerInfo();
+                customer.DisplayInfo();
             }
         }
         else
         {
-            Console.WriteLine("Клиенты не найдены.");
+            Console.WriteLine("Покупатели с таким номером телефона не найдены.");
         }
     }
 
-    static void MarkCustomerAsPaid()
+    static void CalculateTotalProfit()
     {
-        Console.Write("Введите ФИО клиента для отметки об оплате: ");
-        string? name = Console.ReadLine();
+        decimal totalProfit = customers.Sum(c => c.CalculateFinalPrice());
+        decimal totalWithoutDiscount = customers.Sum(c => c.Price);
+        decimal totalDiscount = totalWithoutDiscount - totalProfit;
 
-        var customer = customers.FirstOrDefault(c => c.FullName.Equals(name, StringComparison.OrdinalIgnoreCase));
-
-        if (customer != null)
-        {
-            customer.MarkAsPaid();
-        }
-        else
-        {
-            Console.WriteLine("Клиент не найден.");
-        }
+        Console.WriteLine($"\nФинансовая статистика");
+        Console.WriteLine($"Общая стоимость без скидок: {FormatMoney(totalWithoutDiscount)}");
+        Console.WriteLine($"Общая сумма предоставленных скидок: {FormatMoney(totalDiscount)}");
+        Console.WriteLine($"ОБЩАЯ ПРИБЫЛЬ МАГАЗИНА: {FormatMoney(totalProfit)}");
+        Console.WriteLine($"Количество совершенных покупок: {customers.Count}");
     }
 
-    static void DisplayUpcomingTours()
+    static void GenerateStatistics()
     {
-        var upcomingTours = customers
-            .Where(c => c.DepartureDate >= DateTime.Today)
-            .OrderBy(c => c.DepartureDate)
-            .ToList();
-
-        if (upcomingTours.Count > 0)
+        if (customers.Count == 0)
         {
-            Console.WriteLine("\n БЛИЖАЙШИЕ ТУРЫ ");
-            foreach (var customer in upcomingTours)
+            Console.WriteLine("Нет данных для статистики.");
+            return;
+        }
+
+        Console.WriteLine($"\nСтатистика по материалам");
+
+        var materialStats = customers
+            .GroupBy(c => c.Material)
+            .Select(g => new
             {
-                Console.WriteLine($"{customer.DepartureDate:dd.MM.yyyy} - {customer.FullName} - {customer.TourDestination}");
-            }
-        }
-        else
+                Material = g.Key,
+                Count = g.Count(),
+                TotalRevenue = g.Sum(c => c.CalculateFinalPrice()),
+                Percentage = (decimal)g.Count() / customers.Count * 100
+            })
+            .OrderByDescending(x => x.TotalRevenue);
+
+        foreach (var stat in materialStats)
         {
-            Console.WriteLine("Ближайшие туры не найдены.");
+            Console.WriteLine($"{stat.Material}:");
+            Console.WriteLine($"  Количество продаж: {stat.Count}");
+            Console.WriteLine($"  Общая выручка: {FormatMoney(stat.TotalRevenue)}");
+            Console.WriteLine($"  Доля в продажах: {stat.Percentage:N1}%");
+        }
+
+        Console.WriteLine($"\n Статистика по типам украшений");
+
+        var typeStats = customers
+            .GroupBy(c => c.JewelryType)
+            .Select(g => new
+            {
+                Type = g.Key,
+                Count = g.Count(),
+                TotalRevenue = g.Sum(c => c.CalculateFinalPrice())
+            })
+            .OrderByDescending(x => x.TotalRevenue);
+
+        foreach (var stat in typeStats)
+        {
+            Console.WriteLine($"{stat.Type}: {stat.Count} продаж, выручка: {FormatMoney(stat.TotalRevenue)}");
         }
     }
 
-    static void CalculateTotalRevenue()
+    static string FormatMoney(decimal amount)
     {
-        decimal totalRevenue = customers
-            .Where(c => c.IsPaid)
-            .Sum(c => c.CalculateTotalCost());
-
-        decimal potentialRevenue = customers
-            .Where(c => !c.IsPaid)
-            .Sum(c => c.CalculateTotalCost());
-
-        Console.WriteLine($"\n ФИНАНСОВАЯ СТАТИСТИКА ");
-        Console.WriteLine($"Полученная выручка: {totalRevenue:N2} руб.");
-        Console.WriteLine($"Ожидаемая выручка: {potentialRevenue:N2} руб.");
-        Console.WriteLine($"Общая стоимость всех туров: {totalRevenue + potentialRevenue:N2} руб.");
+        return amount.ToString("N2", CultureInfo.GetCultureInfo("ru-RU")) + " руб.";
     }
 }
